@@ -1,30 +1,12 @@
-# Message Classifier
+# MCP Code Projects
 
-`message_classifier.py` is a small example of handling JSON-RPC 2.0 messages. It checks incoming Python objects, identifies what kind of message they represent, and tracks outgoing requests until their responses arrive.
+This repository contains small Python projects for learning JSON-RPC and the Model Context Protocol (MCP).
 
-## What it does
+## Projects
 
-- **Validates and classifies messages** as requests, notifications, successful responses, or error responses.
-- **Tracks outgoing requests** by ID and associates each one with a label, such as `Redis` or `Postgres`.
-- **Processes incoming messages:** prints notifications, reports successful or failed requests, and removes completed requests from the pending list.
-- **Rejects malformed messages**, including responses that contain both `result` and `error` or neither.
+- [`assignement1/`](assignement1/README.md) — A JSON-RPC 2.0 calculator server and client that communicate over standard input and output.
+- [`developer_mcp/`](developer_mcp/README.md) — An MCP developer assistant demo with tools, resources, a prompt, and a Python client.
+- [`mcp_builder/`](mcp_builder/README.md) — Helpers for building JSON-RPC and MCP-style requests and validating request metadata.
+- [`message_classifier/`](message_classifier/README.md) — A JSON-RPC message classifier with request tracking and response handling.
 
-The classifier expects message objects to use the `jsonrpc` value `"2.0"`. Request and response IDs may be strings or integers. Error responses may also use a `null` ID to represent an error that could not be matched to a request.
-
-## Run the example
-
-From this directory, run:
-
-```bash
-python message_classifier.py
-```
-
-The example registers two requests, handles a notification, processes the requests' responses, shows which request remains pending after the first response, and demonstrates rejection of an invalid response.
-
-## Main functions
-
-- `classify_message(value)` validates a message and returns a typed dictionary with its `kind` and relevant fields. It raises `ValueError` for invalid messages.
-- `track_request(raw, label)` validates and registers an outgoing request in `pending_requests`.
-- `receive_message(raw)` validates and handles an incoming notification or response. Incoming requests are rejected because this example expects server messages to be responses or notifications.
-
-The `TypedDict` definitions and `JsonRpcMessage` union describe the shape of each classified message for static type checking; they do not add runtime validation on their own.
+Each project has its own README with a short description and run instructions.
