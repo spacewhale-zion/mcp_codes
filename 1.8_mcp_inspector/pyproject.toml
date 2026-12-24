@@ -1,0 +1,22 @@
+[project]
+name = "1-8-mcp-inspector"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Aryan Raj", email = "ar559993@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "mcp[cli]>=2,<3",
+]
+
+[project.scripts]
+1-8-mcp-inspector = "_1_8_mcp_inspector:main"
+
+[tool.uv.build-backend]
+module-name = "_1_8_mcp_inspector"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"

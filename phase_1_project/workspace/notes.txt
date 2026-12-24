@@ -1,0 +1,10 @@
+Project: MCP Server Exploration
+
+Author: Aryan Raj
+
+Objectives:
+1. Connect a Filesystem MCP server.
+2. Connect a GitHub MCP server.
+3. Discover available tools.
+4. Analyze local Python files.
+5. Understand the MCP request lifecycle.

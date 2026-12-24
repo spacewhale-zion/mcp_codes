@@ -1,0 +1,25 @@
+{
+  "$defs":{
+    "Address":{
+    "type":"object",
+    "properties":{
+        "city":{
+            "type":"string"
+        },
+        "country":{
+            "type":"string"
+        }
+    },
+    "required":["city","country"]
+  }
+},
+  
+  "type":"object",
+  "properties":{
+    "home_address":{
+        "$ref":"#/$def/"
+    }
+  }
+
+
+}

@@ -1,0 +1,14 @@
+{
+	"servers": {
+		"filesystem": {
+			"type": "stdio",
+			"command": "npx.cmd",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-filesystem",
+				"C:\\ARYAN\\STUDY\\MCP\\mcp_codes\\phase_1_project\\workspace"
+			]
+		}
+	},
+	"inputs": []
+}
