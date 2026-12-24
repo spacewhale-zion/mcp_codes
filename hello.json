@@ -1,25 +1,29 @@
 {
-  "$defs":{
-    "Address":{
-    "type":"object",
-    "properties":{
-        "city":{
-            "type":"string"
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "tools": [
+      {
+        "name": "delete_note",
+        "description": "Permanently delete a local note by ID.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "note_id": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": ["note_id"]
         },
-        "country":{
-            "type":"string"
+        "annotations": {
+          "title": "Delete Note",
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
         }
-    },
-    "required":["city","country"]
+      }
+    ]
   }
-},
-  
-  "type":"object",
-  "properties":{
-    "home_address":{
-        "$ref":"#/$def/"
-    }
-  }
-
-
 }

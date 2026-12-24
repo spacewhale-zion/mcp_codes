@@ -10,12 +10,12 @@ SERVER_INFO = PREFIX + "serverInfo"
 SUPPORTED_VERSIONS = ["2026-07-28"]
 
 class RequestBuilder:
-    def __init__(self,version="2026_07-28",client_info=None,capabilities=None):
+    def __init__(self, version=MODERN, client_info=None, capabilities=None):
         self.version = version
-        self.client_info = (
+        self.client_info = deepcopy(
             client_info if client_info is not None else {"name": "mcp_client", "version": "1.0"}
         )
-        self.capabilities =  (capabilities if capabilities is not None else {})
+        self.capabilities = deepcopy(capabilities if capabilities is not None else {})
         self.ids = count(1)
         
     def legacy(self,method,params=None,notification=False):
@@ -28,11 +28,13 @@ class RequestBuilder:
             
         return message
         
-    def modern(self,method,params=None):
-        params=deepcopy(params or {})
+    def modern(self, method, params=None, version=None):
+        params = deepcopy(params if params is not None else {})
+        if not isinstance(params, dict):
+            raise TypeError("params must be a dictionary")
         
         params["_meta"]={
-            VERSION:self.version,
+            VERSION: self.version if version is None else version,
             INFO:deepcopy(self.client_info),
             CAPS:deepcopy(self.capabilities)
         }
@@ -41,8 +43,8 @@ class RequestBuilder:
     def initialize(self,version=LEGACY):
         return self.legacy("initialize",{
             "protocolVersion":version,
-            "clientInfo":self.client_info,
-            "capabilities":self.capabilities
+            "clientInfo":deepcopy(self.client_info),
+            "capabilities":deepcopy(self.capabilities)
         })
         
     def initialized(self):
@@ -88,6 +90,8 @@ def valid_capabilities(caps):
         
         
 def validate_metadata(params,modern_versions,advertised_versions):
+    if not isinstance(params, dict):
+        raise RPCError(-32602, "Params must be an object")
     meta= params.get("_meta")
     
     if not isinstance(meta,dict):

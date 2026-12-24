@@ -19,12 +19,15 @@ class Client:
         error=response.get("error", {})
         if error.get("code") != -32022:
             return response
-        common=set(self.modern_versions) & set(error["data"]["supported"])
+        supported = error.get("data", {}).get("supported", [])
+        if not isinstance(supported, list):
+            raise RuntimeError("Server returned an invalid supported-version list")
+        common = set(self.modern_versions) & set(supported)
         if not common:
             raise RuntimeError("No mutually supported modern version")
         
         version=max(common)
-        response=self.send(self.builder.modern(method,params,version=version))
+        response = self.send(self.builder.modern(method, params, version=version))
         
         if "result" in response:
             self.builder.version=version
@@ -60,30 +63,39 @@ class Client:
     
     
 class Stdio:
-     def __enter__(self):
-         self.process=subprocess.Popen([sys.executable, str(Path(__file__).parent / "stdio.py")],
-                                       stdin=subprocess.PIPE, stdout=subprocess.PIPE,text=True,bufsize=1)
-        
-         return self
-     
-     def send(self,request):
-         self.process.stdin.write(json.dumps(request)+"\n")
-         self.process.stdin.flush()
-         line = self.process.stdout.readline()
-         if not line:
-                raise RuntimeError("Server closed the output stream")
-         response=json.loads(line)
-         if response.get("id") != request["id"]:
-                raise RuntimeError("Mismatched response ID")
-         return response
-     def __exit__(self, *exc):
-             self.process.stdin.close()
-             self.process.stdout.close()
-             try:
-                 self.process.wait(timeout=3)
-             except subprocess.TimeoutExpired:
-                 self.process.kill()
-                 self.process.wait()
+    def __enter__(self):
+        self.process = subprocess.Popen(
+            [sys.executable, str(Path(__file__).parent / "server.py")],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+            bufsize=1,
+        )
+        return self
+
+    def send(self, request):
+        if self.process.poll() is not None:
+            raise RuntimeError("Server process has exited")
+        self.process.stdin.write(json.dumps(request) + "\n")
+        self.process.stdin.flush()
+        if "id" not in request:
+            return None
+        line = self.process.stdout.readline()
+        if not line:
+            raise RuntimeError("Server closed the output stream")
+        response = json.loads(line)
+        if response.get("id") != request["id"]:
+            raise RuntimeError("Mismatched response ID")
+        return response
+
+    def __exit__(self, *exc):
+        self.process.stdin.close()
+        self.process.stdout.close()
+        try:
+            self.process.wait(timeout=3)
+        except subprocess.TimeoutExpired:
+            self.process.kill()
+            self.process.wait()
      
 if __name__ == "__main__":
     args = {"name": "add", "arguments": {"a": 10, "b": 20}}
